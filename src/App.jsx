@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+
+import vidio from "./assets/WhatsApp Video 2026-06-03 at 03.44.42.mp4"
 
 export default function App() {
   const [paddingX, setPaddingX] = useState(32);
@@ -9,6 +11,8 @@ export default function App() {
   const [isYesClicked, setIsYesClicked] = useState(false);
   const [isGrowBounce, setIsGrowBounce] = useState(false);
   const [hearts, setHearts] = useState([]);
+
+  const videoRef = useRef(null);
 
   const noQuestions = [
     "Really? Is it No? 🥺",
@@ -21,61 +25,70 @@ export default function App() {
     "I can do this all day! 🔄",
   ];
 
-  // Function-ka dhalaya wadnaha sabaynaya
+  // Shaqada abuuraysa quluubta sabaysa (Floating Hearts)
   const createHeart = () => {
     const id = Math.random();
-    const newHeart = {
-      id,
-      char: ["❤️", "💖", "💗", "🌸"][Math.floor(Math.random() * 4)],
-      left: Math.random() * 100 + "vw",
-      duration: Math.random() * 3 + 4 + "s",
-      size: Math.random() * 20 + 15 + "px",
-    };
+    const heartEmoji = ["❤️", "💖", "💗", "🌸"][Math.floor(Math.random() * 4)];
+    const left = Math.random() * 100;
+    const duration = Math.random() * 3 + 4;
+    const size = Math.random() * 20 + 15;
+
+    const newHeart = { id, heartEmoji, left, duration, size };
     setHearts((prev) => [...prev, newHeart]);
 
-    // Ka saar liiska marka animation-ka dhameysto
+    // In la tirtiro wadnihii dhammaaday si aanu koodhku u cuspaan
     setTimeout(() => {
       setHearts((prev) => prev.filter((h) => h.id !== id));
-    }, 7000);
+    }, duration * 1000);
   };
 
-  // Wadnayaasha caadiga ah ee gadaal ka sabaya mar kasta
+  // Loop-ka quluubta joogtada ah
   useEffect(() => {
     const interval = setInterval(createHeart, 800);
     return () => clearInterval(interval);
   }, []);
 
-  // Markii "Yes" la gujiyo
+  // Marka "Yes" la gujiyo
   const handleYesClick = () => {
     setIsYesClicked(true);
-    // Dhal wadnayaal aad u badan hal mar (Celebration)
-    for (let i = 0; i < 40; i++) {
-      setTimeout(createHeart, i * 60);
+
+    // In quluub badan ay hal mar soo wada baxdo (Burst effect)
+    for (let i = 0; i < 35; i++) {
+      setTimeout(createHeart, i * 80);
     }
   };
 
-  // Markii "No" la gujiyo
+  // Marka video-gu soo baxo, iska shid (Autoplay play trigger)
+  useEffect(() => {
+    if (isYesClicked && videoRef.current) {
+      videoRef.current.play().catch((error) => {
+        console.log("Autoplay waxaa xannibay browser-ka:", error);
+      });
+    }
+  }, [isYesClicked]);
+
+  // Marka "No" la gujiyo
   const handleNoAction = () => {
     if (!isParagraph) {
       setIsParagraph(true);
       setTextIndex(1);
     } else {
-      setTextIndex((prev) => (prev + 1) % noQuestions.length);
+      setTextIndex((prevIndex) => (prevIndex + 1) % noQuestions.length);
     }
 
-    // Weynee badanka Yes
+    // Weynaynta badanka YES
     setPaddingX((prev) => prev + 16);
     setPaddingY((prev) => prev + 6);
     setFontSize((prev) => prev + 4);
 
-    // Shid animation-ka boodboodka badanka Yes
+    // Animation-ka ruxanka badanka YES (Grow Bounce)
     setIsGrowBounce(true);
     setTimeout(() => setIsGrowBounce(false), 400);
   };
 
   return (
-    <div className="bg-gradient-to-tr from-rose-100 via-pink-100 to-teal-50 h-screen w-screen flex items-center justify-center font-sans overflow-hidden relative m-0 p-0">
-      {/* CSS-ka gaarka ah ee ku dhex jira React */}
+    <div className="bg-gradient-to-tr from-rose-100 via-pink-100 to-teal-50 h-screen w-screen flex items-center justify-center font-sans overflow-hidden relative select-none">
+      {/* CSS Styles oo la dhex geliyey Tailwind */}
       <style>{`
         @keyframes floatUp {
           0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
@@ -86,8 +99,8 @@ export default function App() {
           0% { transform: scale(0.8); opacity: 0; }
           100% { transform: scale(1); opacity: 1; }
         }
-        @keyframes elementFadeIn {
-          0% { opacity: 0; transform: scale(0.9) translateY(10px); }
+        @keyframes videoFadeIn {
+          0% { opacity: 0; transform: scale(0.95) translateY(10px); }
           100% { opacity: 1; transform: scale(1) translateY(0); }
         }
         @keyframes headShake {
@@ -95,30 +108,13 @@ export default function App() {
           25% { transform: rotate(-15deg); }
           75% { transform: rotate(15deg); }
         }
-        @keyframes happyDance {
-          0%, 100% { transform: translateY(0) scale(1); }
-          50% { transform: translateY(-12px) scale(1.03); }
-        }
-        @keyframes heartBeat {
-          0%, 100% { transform: scale(1); }
-          50% { transform: scale(1.15); }
-        }
         @keyframes buttonBounce {
           0%, 100% { transform: scale(1); }
           50% { transform: scale(1.1); }
         }
-        .heart-element {
-          position: absolute;
-          bottom: -50px;
-          color: rgba(244, 63, 94, 0.4);
-          pointer-events: none;
-          animation: floatUp 6s linear infinite;
-        }
         .animated-card { animation: cardPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
-        .success-container { animation: elementFadeIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .video-container { animation: videoFadeIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
         .cartoon-shake { animation: headShake 0.5s ease-in-out infinite; }
-        .cartoon-happy { animation: happyDance 0.6s ease-in-out infinite; }
-        .beating-heart { animation: heartBeat 0.8s ease-in-out infinite; transform-origin: 140px 130px; }
         .grow-bounce { animation: buttonBounce 0.4s ease-out; }
       `}</style>
 
@@ -127,41 +123,41 @@ export default function App() {
         {hearts.map((heart) => (
           <div
             key={heart.id}
-            className="heart-element"
+            className="absolute bottom-[-50px] text-rose-500/40 pointer-events-none"
             style={{
-              left: heart.left,
-              fontSize: heart.size,
-              animationDuration: heart.duration,
+              left: `${heart.left}vw`,
+              fontSize: `${heart.size}px`,
+              animation: `floatUp ${heart.duration}s linear infinite`,
             }}
           >
-            {heart.char}
+            {heart.heartEmoji}
           </div>
         ))}
       </div>
 
       {/* Main Card */}
       <div className="animated-card bg-white/80 backdrop-blur-md p-6 rounded-3xl shadow-2xl text-center max-w-sm w-full mx-4 border border-white/50 z-10 transition-all duration-500 max-h-[95vh] flex flex-col justify-center">
-        {/* Su'aasha / Cinwaanka Kore */}
-        {!isYesClicked ? (
-          <h1 className="text-2xl font-extrabold text-gray-800 mb-4 tracking-wide drop-shadow-sm shrink-0">
-            Do you Love Me? ❤️
-          </h1>
-        ) : (
-          <h1 className="text-2xl font-extrabold text-gray-800 mb-4 tracking-wide drop-shadow-sm shrink-0">
-            <span className="text-3xl block mb-1 animate-bounce">
-              YEYYY! 🥰
-            </span>
-            <span className="text-lg font-medium text-rose-600">
-              You made my day! ✨
-            </span>
-          </h1>
-        )}
+        {/* Su'aasha iyo Qoraalka Isbeddelaya */}
+        <h1 className="text-2xl font-extrabold text-gray-800 mb-4 tracking-wide drop-shadow-sm shrink-0">
+          {!isYesClicked ? (
+            "Do you Love Me? ❤️"
+          ) : (
+            <>
+              <span className="text-3xl block mb-1 animate-bounce">
+                I knew it! 🥰
+              </span>
+              <span className="text-lg font-medium text-emerald-600">
+                Enjoy this for you! ✨
+              </span>
+            </>
+          )}
+        </h1>
 
-        {/* Qaybta Hoose (Buttons ama Success Cartoon) */}
-        {!isYesClicked ? (
+        {/* Meesha badammada iyo qoraalka qariiska ah (Haddii aan YES la gujin) */}
+        {!isYesClicked && (
           <div className="flex flex-col items-center justify-center gap-4 min-h-[140px] transition-all duration-300">
             <div className="flex flex-wrap items-center justify-center gap-4 w-full">
-              {/* Button Yes */}
+              {/* Button: YES */}
               <button
                 onClick={handleYesClick}
                 style={{
@@ -178,7 +174,7 @@ export default function App() {
                 Yes
               </button>
 
-              {/* Button No / Paragraph No */}
+              {/* Button / Paragraph: NO */}
               {!isParagraph ? (
                 <button
                   onClick={handleNoAction}
@@ -189,16 +185,16 @@ export default function App() {
               ) : (
                 <p
                   onClick={handleNoAction}
-                  className="text-rose-600 font-semibold text-base cursor-pointer select-none border border-rose-200 bg-rose-50 px-4 py-2 rounded-xl transition-all duration-200 hover:bg-rose-100 text-center"
+                  className="text-rose-600 font-semibold text-base cursor-pointer border border-rose-200 bg-rose-50 px-4 py-2 rounded-xl transition-all duration-200 hover:bg-rose-100 text-center"
                 >
                   {noQuestions[textIndex]}
                 </p>
               )}
             </div>
 
-            {/* Weelka Cartoon-ka Diidmada (Kaliya soo baxa marka No la riixo) */}
+            {/* Weelka Cartoon-ka (Wuxuu soo baxayaa marka hal mar NO la gujiyo) */}
             {isParagraph && (
-              <div className="flex flex-col items-center mt-2 success-container">
+              <div className="flex flex-col items-center mt-2 animate-fade-in">
                 <svg
                   className="w-24 h-24 cartoon-shake"
                   viewBox="0 0 200 200"
@@ -285,87 +281,21 @@ export default function App() {
               </div>
             )}
           </div>
-        ) : (
-          /* WEELKA CARTOON-KA "YES" (Wuxuu soo bixi doonaa markii YES la gujiyo) */
-          <div className="success-container mt-2 w-full flex flex-col items-center justify-center p-4 rounded-2xl bg-rose-50/50 border border-rose-100">
-            <svg
-              className="w-40 h-40 cartoon-happy"
-              viewBox="0 0 200 200"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
+        )}
+
+        {/* Muuqaalka soo baxaya marka YES la gujiyo */}
+        {isYesClicked && (
+          <div className="video-container mt-2 w-full mx-auto overflow-hidden rounded-2xl shadow-2xl border border-gray-100 bg-black aspect-[9/16] max-h-[55vh]">
+            <video
+              ref={videoRef}
+              className="w-full h-full object-cover"
+              controls
+              loop
+              playsInline
             >
-              <path d="M50 50 Q100 20 150 50 Q100 35 50 50" fill="#f43f5e" />
-              <circle
-                cx="100"
-                cy="110"
-                r="60"
-                fill="#fbcfe8"
-                stroke="#f43f5e"
-                strokeWidth="8"
-              />
-
-              <path
-                d="M65 100 Q75 90 85 100"
-                stroke="#4c1d95"
-                strokeWidth="5"
-                strokeLinecap="round"
-                fill="none"
-              />
-              <path
-                d="M115 100 Q125 90 135 100"
-                stroke="#4c1d95"
-                strokeWidth="5"
-                strokeLinecap="round"
-                fill="none"
-              />
-
-              <circle cx="60" cy="115" r="8" fill="#f43f5e" opacity="0.4" />
-              <circle cx="140" cy="115" r="8" fill="#f43f5e" opacity="0.4" />
-
-              <path d="M85 125 Q100 150 115 125 Z" fill="#4c1d95" />
-
-              <path
-                d="M45 130 Q25 140 30 150"
-                stroke="#f43f5e"
-                strokeWidth="8"
-                strokeLinecap="round"
-              />
-              <path
-                d="M25 150 L15 135"
-                stroke="#10b981"
-                strokeWidth="4"
-                strokeLinecap="round"
-              />
-              <path d="M20 142 Q12 145 18 148 Z" fill="#10b981" />
-              <circle cx="15" cy="130" r="8" fill="#ef4444" />
-              <circle cx="8" cy="135" r="8" fill="#ef4444" />
-              <circle cx="22" cy="135" r="8" fill="#ef4444" />
-              <circle cx="15" cy="140" r="8" fill="#ef4444" />
-              <circle cx="15" cy="135" r="5" fill="#face15" />
-
-              <path
-                d="M155 130 Q170 140 160 150"
-                stroke="#f43f5e"
-                strokeWidth="8"
-                strokeLinecap="round"
-              />
-              <g className="beating-heart">
-                <path
-                  d="M140 120 C135 110, 120 110, 120 125 C120 140, 140 155, 140 155 C140 155, 160 140, 160 125 C160 110, 145 110, 140 120 Z"
-                  fill="#e11d48"
-                />
-              </g>
-
-              <path
-                d="M85 170 Q85 190 80 192 M115 170 Q115 190 120 192"
-                stroke="#4c1d95"
-                strokeWidth="6"
-                strokeLinecap="round"
-              />
-            </svg>
-            <span className="text-sm text-emerald-600 font-bold mt-2 px-3 py-1 bg-emerald-50 rounded-full border border-emerald-100 animate-pulse">
-              I Love You Too! 🌸✨
-            </span>
+              <source src={vidio} type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
           </div>
         )}
       </div>
