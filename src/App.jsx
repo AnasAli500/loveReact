@@ -1,13 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
 
-import vidio from "./assets/WhatsApp Video 2026-06-03 at 03.44.42.mp4"
+import vidio from "./assets/WhatsApp Video 2026-06-03 at 03.44.42.mp4";
 
 export default function App() {
   const [paddingX, setPaddingX] = useState(32);
   const [paddingY, setPaddingY] = useState(12);
   const [fontSize, setFontSize] = useState(16);
-  const [textIndex, setTextIndex] = useState(0);
-  const [isParagraph, setIsParagraph] = useState(false);
+  const [textIndex, setTextIndex] = useState(-1); // Changed to -1 so it starts with "No"
   const [isYesClicked, setIsYesClicked] = useState(false);
   const [isGrowBounce, setIsGrowBounce] = useState(false);
   const [hearts, setHearts] = useState([]);
@@ -67,21 +66,19 @@ export default function App() {
     }
   }, [isYesClicked]);
 
-  // Marka "No" la gujiyo
-  const handleNoAction = () => {
-    if (!isParagraph) {
-      setIsParagraph(true);
-      setTextIndex(1);
-    } else {
-      setTextIndex((prevIndex) => (prevIndex + 1) % noQuestions.length);
-    }
+  // Marka "No" badanka la gujiyo
+  const handleNoButtonClick = () => {
+    // Meeshan waxay beddelaysaa qoraalka badanka No oo ay u wareejinaysaa kan xiga
+    setTextIndex((prevIndex) => (prevIndex + 1) % noQuestions.length);
+    growYesButton();
+  };
 
-    // Weynaynta badanka YES
+  // Reusable helper logic to expand the YES button size & trigger animation
+  const growYesButton = () => {
     setPaddingX((prev) => prev + 16);
     setPaddingY((prev) => prev + 6);
     setFontSize((prev) => prev + 4);
 
-    // Animation-ka ruxanka badanka YES (Grow Bounce)
     setIsGrowBounce(true);
     setTimeout(() => setIsGrowBounce(false), 400);
   };
@@ -174,26 +171,17 @@ export default function App() {
                 Yes
               </button>
 
-              {/* Button / Paragraph: NO */}
-              {!isParagraph ? (
-                <button
-                  onClick={handleNoAction}
-                  className="bg-gradient-to-r from-rose-400 to-pink-500 hover:from-rose-500 hover:to-pink-600 text-white font-bold py-3 px-8 rounded-full shadow-lg shadow-rose-200 transform active:scale-95 transition-all duration-300 cursor-pointer"
-                >
-                  No
-                </button>
-              ) : (
-                <p
-                  onClick={handleNoAction}
-                  className="text-rose-600 font-semibold text-base cursor-pointer border border-rose-200 bg-rose-50 px-4 py-2 rounded-xl transition-all duration-200 hover:bg-rose-100 text-center"
-                >
-                  {noQuestions[textIndex]}
-                </p>
-              )}
+              {/* Button: NO (Stays a button and changes its string content) */}
+              <button
+                onClick={handleNoButtonClick}
+                className="bg-gradient-to-r from-rose-400 to-pink-500 hover:from-rose-500 hover:to-pink-600 text-white font-bold py-3 px-6 rounded-full shadow-lg shadow-rose-200 transform active:scale-95 transition-all duration-300 cursor-pointer max-w-[240px] text-sm break-words line-clamp-2"
+              >
+                {textIndex === -1 ? "No" : noQuestions[textIndex]}
+              </button>
             </div>
 
             {/* Weelka Cartoon-ka (Wuxuu soo baxayaa marka hal mar NO la gujiyo) */}
-            {isParagraph && (
+            {textIndex !== -1 && (
               <div className="flex flex-col items-center mt-2 animate-fade-in">
                 <svg
                   className="w-24 h-24 cartoon-shake"
